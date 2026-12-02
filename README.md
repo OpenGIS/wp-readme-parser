@@ -1,3 +1,12 @@
+# HELP KEEP THIS PLUGIN ALIVE
+
+I need _your_ input:
+
+* [Via GitHub](https://github.com/OpenGIS/wp-readme-parser/issues/34)
+* [Via WordPress](https://wordpress.org/support/topic/cve-2025-8720-flagged-by-jetpack-and-wordfence/)
+  
+---
+
 # Plugin README Parser
 
 <img src="https://ps.w.org/wp-readme-parser/assets/icon.svg" width=128px align="left" style="padding-right: 20px">WordPress README files are formatted using a version of the Markdown language. This plugin can be used to convert these to XHTML and display on a post or page of your site.
