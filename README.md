@@ -1,10 +1,14 @@
-# HELP KEEP THIS PLUGIN ALIVE
+# HELP KEEP THIS PLUGIN ALIVE!
 
 I need _your_ input:
 
 * [Via GitHub](https://github.com/OpenGIS/wp-readme-parser/issues/34)
-* [Via WordPress](https://wordpress.org/support/topic/cve-2025-8720-flagged-by-jetpack-and-wordfence/)
-  
+* [Via WordPress](https://wordpress.org/support/topic/cve-2025-8720-flagged-by-jetpack-and-wordfence)
+
+Thanks!
+
+Joe
+
 ---
 
 # Plugin README Parser
