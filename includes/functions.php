@@ -141,13 +141,13 @@ function arp_display_links($download, $target, $nofollow, $version, $mirror, $pl
 	$output = '<div markdown="1" class="np-links">' . $crlf . '## Links ##' . $crlf . $crlf;
 
 	if ($version != '') {
-		$output .= '<a class="np-download-link" href="' . $download . '" target="' . $target . '"' . $nofollow . '>Download the latest version</a> (' . $version . ')<br /><br />' . $crlf;
+		$output .= '<a class="np-download-link" href="' . $download . '" target="' . esc_attr($target) . '"' . $nofollow . '>Download the latest version</a> (' . $version . ')<br /><br />' . $crlf;
 
 		// If mirrors exist, add them to the output
 
 		if ($mirror[0] > 0) {
 			for ($m = 1; $m <= $mirror[0]; $m++) {
-				$output .= '<a class="np-download-link" href="' . $mirror[$m] . '" target="' . $target . '"' . $nofollow . '>Download from mirror ' . $m . '</a><br />' . $crlf;
+				$output .= '<a class="np-download-link" href="' . $mirror[$m] . '" target="' . esc_attr($target) . '"' . $nofollow . '>Download from mirror ' . $m . '</a><br />' . $crlf;
 			}
 			$output .= '<br />';
 		}
@@ -157,8 +157,8 @@ function arp_display_links($download, $target, $nofollow, $version, $mirror, $pl
 		$output .= '<span class="np-download-link" style="color: #f00;">No download link is available as the version number could not be found</span><br /><br />' . $crlf;
 	}
 
-	$output .= '<a href="http://wordpress.org/extend/plugins/' . $plugin_name . '/" target="' . $target . '"' . $nofollow . '>Visit the official WordPress plugin page</a><br />' . $crlf;
-	$output .= '<a href="http://wordpress.org/tags/' . $plugin_name . '" target="' . $target . '"' . $nofollow . '>View for WordPress forum for this plugin</a><br />' . $crlf . '</div>' . $crlf;
+	$output .= '<a href="http://wordpress.org/extend/plugins/' . $plugin_name . '/" target="' . esc_attr($target) . '"' . $nofollow . '>Visit the official WordPress plugin page</a><br />' . $crlf;
+	$output .= '<a href="http://wordpress.org/tags/' . $plugin_name . '" target="' . esc_attr($target) . '"' . $nofollow . '>View for WordPress forum for this plugin</a><br />' . $crlf . '</div>' . $crlf;
 
 	return $output;
 }
@@ -216,14 +216,14 @@ function arp_strip_list($list, $type, $target, $nofollow) {
 		$number++;
 		$name = trim(substr($list, $startpos, $endpos - $startpos));
 		if ($number > 1) {$return .= ', ';}
-		$return .= '<a href="' . $url . $name . '" target="' . $target . '"' . $nofollow . '>' . $name . '</a>';
+		$return .= '<a href="' . $url . $name . '" target="' . esc_attr($target) . '"' . $nofollow . '>' . $name . '</a>';
 		$startpos = $endpos + 1;
 		$endpos = strpos($list, ',', $startpos);
 	}
 
 	$name = trim(substr($list, $startpos));
 	if ($number > 0) {$return .= ', ';}
-	$return .= '<a href="' . $url . $name . '" target="' . $target . '"' . $nofollow . '>' . $name . '</a>';
+	$return .= '<a href="' . $url . $name . '" target="' . esc_attr($target) . '"' . $nofollow . '>' . $name . '</a>';
 
 	return $return;
 }

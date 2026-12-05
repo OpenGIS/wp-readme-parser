@@ -618,7 +618,7 @@ function readme_info($paras = '', $content = '') {
 
 		if ('download' == $data) {
 			if (('' != $plugin_name) && ('' != $version)) {
-				$output = '<a href="http://downloads.wordpress.org/plugin/' . $plugin_name . '.' . $version . '.zip" target="' . $target . '"' . $nofollow . '>' . $content . '</a>';
+				$output = '<a href="http://downloads.wordpress.org/plugin/' . $plugin_name . '.' . $version . '.zip" target="' . esc_attr($target) . '"' . $nofollow . '>' . $content . '</a>';
 			} else {
 				$output = arp_report_error(__('The name and/or version number could not be found in the README', 'wp-readme-parser'), 'Plugin README Parser', false);
 			}
@@ -638,7 +638,7 @@ function readme_info($paras = '', $content = '') {
 
 		if ('forum' == $data) {
 			if ('' != $plugin_name) {
-				$output = '<a href="http://wordpress.org/tags/' . $plugin_name . '" target="' . $target . '"' . $nofollow . '>' . $content . '</a>';
+				$output = '<a href="http://wordpress.org/tags/' . $plugin_name . '" target="' . esc_attr($target) . '"' . $nofollow . '>' . $content . '</a>';
 			} else {
 				$output = arp_report_error(__('Plugin name not supplied', 'wp-readme-parser'), 'Plugin README Parser', false);
 			}
@@ -648,7 +648,7 @@ function readme_info($paras = '', $content = '') {
 
 		if ('wordpress' == $data) {
 			if ('' != $plugin_name) {
-				$output = '<a href="http://wordpress.org/extend/plugins/' . $plugin_name . '/" target="' . $target . '"' . $nofollow . '>' . $content . '</a>';
+				$output = '<a href="http://wordpress.org/extend/plugins/' . $plugin_name . '/" target="' . esc_attr($target) . '"' . $nofollow . '>' . $content . '</a>';
 			} else {
 				$output = arp_report_error(__('Plugin name not supplied', 'wp-readme-parser'), 'Plugin README Parser', false);
 			}
