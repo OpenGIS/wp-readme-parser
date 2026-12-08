@@ -29,6 +29,22 @@ $arp_test_pages = array(
 		'title'   => 'Readme Error',
 		'content' => '[readme include="x" exclude="y"]Fixture Plugin[/readme]',
 	),
+	'readme-xss'    => array(
+		'title'   => 'Readme XSS',
+		'content' => '[readme_info name="<script>alert(1)</script>" data="version" cache=""]',
+	),
+	'readme-xss-links' => array(
+		'title'   => 'Readme XSS Links',
+		'content' => '[readme target=\'x" onmouseover="alert(2)\' cache=""]https://plugins.svn.wordpress.org/fixture-plugin/trunk/readme.txt[/readme]',
+	),
+	'readme-ssrf'   => array(
+		'title'   => 'Readme SSRF',
+		'content' => '[readme cache=""]http://127.0.0.1:11001/wp-json/[/readme]',
+	),
+	'readme-malicious' => array(
+		'title'   => 'Readme Malicious',
+		'content' => '[readme cache=""]https://plugins.svn.wordpress.org/malicious-plugin/trunk/readme.txt[/readme]',
+	),
 );
 
 foreach ( $arp_test_pages as $slug => $page ) {

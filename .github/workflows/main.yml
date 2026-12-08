@@ -1,27 +1,89 @@
 name: Deploy and Release Plugin
 on:
-  push:
-    tags:
-      - "*"
+  workflow_run:
+    workflows:
+      - Tests
+    types:
+      - completed
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and upload the release package without deploying to WordPress.org"
+        type: boolean
+        default: true
+concurrency:
+  group: deploy-plugin
+  cancel-in-progress: false
+permissions:
+  contents: write
 jobs:
-  tag:
-    name: New tag
+  deploy:
+    name: Deploy to WordPress.org
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      - name: WordPress Plugin Deploy
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+      - name: Read and validate plugin version
+        id: version
+        run: |
+          stable_tag=$(grep -m1 '^Stable tag:' readme.txt | sed 's/^Stable tag:[[:space:]]*//' | tr -d '\r')
+          header_version=$(grep -m1 '^Version:' wp-readme-parser.php | sed 's/^Version:[[:space:]]*//' | tr -d '\r')
+          if [[ -z "$stable_tag" || -z "$header_version" ]]; then
+            echo "::error::Could not read Stable tag from readme.txt or Version from the plugin header."
+            exit 1
+          fi
+          if [[ "$stable_tag" != "$header_version" ]]; then
+            echo "::error::Version mismatch: readme.txt Stable tag ($stable_tag) does not match plugin header ($header_version)."
+            exit 1
+          fi
+          echo "version=$stable_tag" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$stable_tag" > /dev/null; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy to WordPress.org
         id: deploy
+        if: github.event_name == 'workflow_run' || inputs.dry_run == false
         uses: 10up/action-wordpress-plugin-deploy@stable
         with:
           generate-zip: true
         env:
           SLUG: wp-readme-parser
+          VERSION: ${{ steps.version.outputs.version }}
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+      - name: Build release package (dry run)
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run == true
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          rsync -rc --exclude-from=.distignore ./ build/
+          (cd build && zip -r ../wp-readme-parser.zip .)
+          echo "Package contents:"
+          unzip -l wp-readme-parser.zip
+      - name: Upload release package (dry run)
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: wp-readme-parser-dry-run
+          path: wp-readme-parser.zip
       - name: Create GitHub release
+        if: steps.version.outputs.published == 'false' && github.event_name == 'workflow_run'
         uses: softprops/action-gh-release@4634c16e79c963813287e889244c50009e7f0981
         with:
-          files: ${{github.workspace}}/${{ github.event.repository.name }}.zip
+          tag_name: ${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.event.workflow_run.head_sha }}
+          files: ${{ steps.deploy.outputs.zip-path }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

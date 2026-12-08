@@ -1,10 +1,10 @@
 === Plugin README Parser ===
 Contributors: morehawes, dartiss
-Tags: embed, markdown, parser, plugin, readme
+Tags: embed, markdown, parser, readme
 Requires at least: 4.6
-Tested up to: 6.7
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.15
+Stable tag: 1.3.16
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -238,6 +238,12 @@ Screenshots have a `<div>` with a `class` of `np-screenshotx`, where `x` is the 
 Each of these `div`'s can therefore be styled using your theme stylesheet.
 
 == Changelog ==
+
+= 1.3.16 =
+
+* Security: Escape shortcode attributes, link markup, and README metadata output.
+* Security: Sanitise rendered README HTML and restrict remote reads to safe HTTP(S) URLs.
+* Fix: Include every shortcode attribute in the cache key.
 
 = 1.3.15 =
 

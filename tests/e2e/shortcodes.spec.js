@@ -47,3 +47,113 @@ test("the readme shortcode reports the combined include/exclude error", async ({
     "INCLUDE and EXCLUDE parameters cannot both be specified",
   );
 });
+
+test("the readme_info error escapes the plugin name instead of executing it", async ({
+  page,
+}) => {
+  const dialogs = [];
+
+  page.on("dialog", async (dialog) => {
+    dialogs.push(dialog.message());
+    await dialog.dismiss();
+  });
+
+  await page.goto("/readme-xss/");
+
+  const error = page
+    .locator("p")
+    .filter({ hasText: "README file could not be found or is malformed" });
+
+  await expect(error).toHaveCount(1);
+  await expect(error).toContainText("<script>alert(1)</script>");
+  await expect(
+    page.locator("script").filter({ hasText: "alert(1)" }),
+  ).toHaveCount(0);
+
+  expect(dialogs).toEqual([]);
+});
+
+test("the readme shortcode rejects an injected target attribute", async ({
+  page,
+}) => {
+  const dialogs = [];
+
+  page.on("dialog", async (dialog) => {
+    dialogs.push(dialog.message());
+    await dialog.dismiss();
+  });
+
+  await page.goto("/readme-xss-links/");
+
+  await expect(page.locator(".np-notepad")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Description" }),
+  ).toBeVisible();
+
+  const injectedAttributeCount = await page.evaluate(
+    () => document.querySelectorAll("[onmouseover]").length,
+  );
+
+  expect(injectedAttributeCount).toBe(0);
+
+  const targets = await page.evaluate(() =>
+    Array.from(document.querySelectorAll(".np-notepad a[target]")).map(
+      (anchor) => anchor.getAttribute("target"),
+    ),
+  );
+
+  expect(targets.length).toBeGreaterThan(0);
+
+  for (const target of targets) {
+    expect(["_blank", "_self", "_parent", "_top"]).toContain(target);
+  }
+
+  expect(dialogs).toEqual([]);
+});
+
+test("the readme shortcode refuses to fetch private network URLs", async ({
+  page,
+}) => {
+  await page.goto("/readme-ssrf/");
+
+  const output = page.locator(".np-notepad");
+
+  await expect(output).toContainText(
+    "README file could not be found or is malformed",
+  );
+
+  const outputText = await output.innerText();
+
+  expect(outputText).not.toContain('"routes"');
+  expect(outputText).not.toContain('"namespace"');
+  expect(outputText).not.toContain("wp/v2");
+
+  for (const diagnostic of ["Warning:", "Deprecated:", "Notice:"]) {
+    expect(outputText).not.toContain(diagnostic);
+  }
+});
+
+test("the readme shortcode sanitises malicious remote README markup", async ({
+  page,
+}) => {
+  await page.goto("/readme-malicious/");
+
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Description" }),
+  ).toBeVisible();
+
+  await expect(
+    page.locator("script").filter({ hasText: "alert(3)" }),
+  ).toHaveCount(0);
+
+  const javascriptLinkCount = await page.evaluate(
+    () =>
+      Array.from(document.querySelectorAll("a")).filter((anchor) =>
+        (anchor.getAttribute("href") ?? "")
+          .toLowerCase()
+          .startsWith("javascript:"),
+      ).length,
+  );
+
+  expect(javascriptLinkCount).toBe(0);
+});

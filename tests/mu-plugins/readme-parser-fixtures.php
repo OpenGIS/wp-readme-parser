@@ -39,7 +39,40 @@ function arp_test_fixtures_response( $code, $body = '' ) {
 }
 
 /**
- * Intercept WordPress.org requests for the fictional fixture plugin only.
+ * Build a deliberately malicious README.
+ *
+ * The body contains raw script markup and the header contains a
+ * `javascript:` donate link, so the tests can prove the plugin strips both.
+ *
+ * @return string
+ */
+function arp_test_fixtures_malicious_readme() {
+	return "=== Malicious Plugin ===\n"
+		. "Contributors: malicious\n"
+		. "Donate link: javascript:alert(4)\n"
+		. "Stable tag: 1.0.0\n"
+		. "License: GPLv2 or later\n"
+		. "\n"
+		. "A readme that tries to inject markup and script.\n"
+		. "\n"
+		. "== Description ==\n"
+		. "\n"
+		. "This is the malicious fixture description.\n"
+		. "\n"
+		. "<script>alert(3)</script>\n"
+		. "\n"
+		. "== Changelog ==\n"
+		. "\n"
+		. "= 1.0.0 =\n"
+		. "* Initial release.\n";
+}
+
+/**
+ * Intercept WordPress.org plugin SVN requests.
+ *
+ * Requests for the fictional fixture and malicious plugins are served
+ * deterministically. Any other plugin is reported as missing, so the tests
+ * never depend on the live WordPress.org service.
  *
  * @param false|array $preempt     Short-circuit value.
  * @param array       $parsed_args Request arguments.
@@ -47,8 +80,19 @@ function arp_test_fixtures_response( $code, $body = '' ) {
  * @return false|array
  */
 function arp_test_fixtures_pre_http_request( $preempt, $parsed_args, $url ) {
-	if ( false === strpos( $url, 'plugins.svn.wordpress.org/fixture-plugin/' ) ) {
+	if ( false === strpos( $url, 'plugins.svn.wordpress.org/' ) ) {
 		return $preempt;
+	}
+
+	if (
+		false !== strpos( $url, 'plugins.svn.wordpress.org/malicious-plugin/' )
+		&& preg_match( '#/trunk/readme\.txt$#', $url )
+	) {
+		return arp_test_fixtures_response( 200, arp_test_fixtures_malicious_readme() );
+	}
+
+	if ( false === strpos( $url, 'plugins.svn.wordpress.org/fixture-plugin/' ) ) {
+		return arp_test_fixtures_response( 404 );
 	}
 
 	if ( preg_match( '#/trunk/readme\.txt$#', $url ) ) {

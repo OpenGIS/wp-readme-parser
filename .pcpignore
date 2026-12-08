@@ -1,0 +1,16 @@
+# Hidden files and directories (VCS, editor, tooling state)
+.*/
+.*
+
+# Node and test harness
+node_modules/
+package.json
+package-lock.json
+playwright.config.js
+tests/
+temp/
+
+# Documentation and deployment metadata
+docs/
+*.md
+vendor/

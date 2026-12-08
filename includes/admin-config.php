@@ -4,8 +4,10 @@
 *
 * Various functions relating to the various administration screens
 *
-* @package	Artiss-README-Parser
+ * @package	Artiss-README-Parser
 */
+
+defined( 'ABSPATH' ) || exit;
 
 /**
 * Add meta to plugin details
@@ -19,11 +21,11 @@
 * @return   string			Links, now with settings added
 */
 
-function arp_set_plugin_meta( $links, $file ) {
+function readme_parser_set_plugin_meta( $links, $file ) {
 
 	if ( strpos( $file, 'wp-readme-parser.php' ) !== false ) { $links = array_merge( $links, array( '<a href="https://wordpress.org/support/plugin/wp-readme-parser">' . __( 'Support','wp-readme-parser' ) . '</a>' ) ); }
 
 	return $links;
 }
 
-add_filter( 'plugin_row_meta', 'arp_set_plugin_meta', 10, 2 );
+add_filter( 'plugin_row_meta', 'readme_parser_set_plugin_meta', 10, 2 );

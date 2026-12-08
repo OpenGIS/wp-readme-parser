@@ -1,13 +1,11 @@
 # HELP KEEP THIS PLUGIN ALIVE!
 
-I need _your_ input:
+Your input is needed:
 
 - [Via GitHub](https://github.com/OpenGIS/wp-readme-parser/issues/34)
 - [Via WordPress](https://wordpress.org/support/topic/cve-2025-8720-flagged-by-jetpack-and-wordfence)
 
 Thanks!
-
-Joe
 
 ---
 
@@ -63,11 +61,9 @@ The second command downloads Chromium for Playwright and only needs running once
 npm run dev
 ```
 
-This starts the development environment defined in `.wp-env.json` at <http://localhost:8888> (admin / password). Stop it with `npm run env:stop`.
+This starts the development environment defined in `.wp-env.json` at <http://localhost:8888> (admin / password). Stop it with `npm run env:stop`. The environment installs Plugin Check alongside the plugin, so `npm run check:plugin` is available.
 
 ### Testing
-
-The end-to-end suite runs against a dedicated wp-env tests environment (`.wp-env.tests.json`) at <http://localhost:8889> — never the development site. It mocks WordPress.org HTTP, so it runs offline. Playwright's global setup activates the plugin and a default theme, then seeds the fixture pages; if the tests environment is not running, the run fails with instructions to start it.
 
 ```sh
 npm run env:tests:start
@@ -75,13 +71,24 @@ npm run test:e2e
 npm run env:tests:stop
 ```
 
+The end-to-end suite runs against a dedicated wp-env tests environment (`.wp-env.tests.json`) at <http://localhost:8889> — never the development site. It mocks WordPress.org HTTP, so it runs offline.
+
 Other useful commands:
 
-- `npm run seed:tests` — seed the fixture pages into the tests environment (useful when browsing it manually; the end-to-end run seeds automatically)
+- `npm run seed:tests` — seed the fixture pages into the tests environment
 - `npm run test:e2e:ui` — run the suite in Playwright's interactive UI
-- `npm run format` — format the harness files with Prettier
-- `npm run format:check` — verify formatting without writing changes, as CI does
+- `npm run format` / `npm run format:check` — format or verify the harness files
+- `npm run check:plugin` — run WordPress Plugin Check against the plugin in the development environment
 
-### Continuous integration
+### Plugin Check
 
-The `Tests` GitHub Actions workflow (`.github/workflows/tests.yml`) runs on pushes to `main` and on pull requests. It checks formatting with `npm run format:check`, starts the tests environment and runs the end-to-end suite; Playwright artefacts are uploaded when a run fails.
+> [!NOTE]
+> Plugin Check reports `trademarked_term` warnings for the plugin name because it contains the restricted term "plugin". These warnings are accepted and expected; the plugin should still report no errors.
+
+The scan's file exclusions are configured by `.pcpignore`, which keeps development-only files out of the report. See [Plugin Check and code quality](docs/2.plugin-check.md) for the ignore-file semantics and the accepted findings.
+
+## Further Reading
+
+- [Getting started](docs/1.start.md)
+- [Plugin Check and code quality](docs/2.plugin-check.md)
+- [Full docs index](docs/README.md)

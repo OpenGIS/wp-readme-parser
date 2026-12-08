@@ -1,5 +1,6 @@
 # Version control and tooling
 .distignore
+.pcpignore
 .git
 .github
 .gitignore
@@ -24,6 +25,7 @@ temp
 docs
 *.md
 /.wordpress-org
+/assets
 
 # Composer dependencies
 vendor
