@@ -1,1 +1,29 @@
+# Version control and tooling
 .distignore
+.git
+.github
+.gitignore
+.DS_Store
+
+# Environment configuration
+.env
+.env.*
+.wp-env.json
+.wp-env.tests.json
+.wp-env.override.json
+
+# Node and test harness
+node_modules
+package.json
+package-lock.json
+playwright.config.js
+tests
+temp
+
+# Documentation and deployment metadata
+docs
+*.md
+/.wordpress-org
+
+# Composer dependencies
+vendor

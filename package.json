@@ -1,0 +1,26 @@
+{
+  "name": "wp-readme-parser",
+  "version": "1.3.15",
+  "private": true,
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "wp-env": "wp-env",
+    "dev": "wp-env start",
+    "env:start": "wp-env start",
+    "env:stop": "wp-env stop",
+    "env:tests:start": "wp-env --config=.wp-env.tests.json start",
+    "env:tests:stop": "wp-env --config=.wp-env.tests.json stop",
+    "seed:tests": "wp-env --config=.wp-env.tests.json run cli wp eval-file wp-content/plugins/wp-readme-parser/tests/fixtures/seed.php",
+    "format": "prettier --write \"playwright.config.js\" \"tests/**/*.{js,json}\" \"package.json\" \".wp-env*.json\"",
+    "format:check": "prettier --check \"playwright.config.js\" \"tests/**/*.{js,json}\" \"package.json\" \".wp-env*.json\"",
+    "test": "playwright test",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:install": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@wordpress/env": "^12.3.0",
+    "prettier": "^3.10.2"
+  }
+}

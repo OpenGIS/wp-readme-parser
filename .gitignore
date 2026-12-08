@@ -1,2 +1,11 @@
 .DS_Store
 .svn
+node_modules/
+temp/
+test-results/
+playwright-report/
+vendor/
+.wp-env.override.json
+.env
+.env.*
+!.env.example
