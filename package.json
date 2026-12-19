@@ -1,6 +1,6 @@
 {
   "name": "wp-readme-parser",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "license": "GPL-2.0-or-later",
   "scripts": {
@@ -27,5 +27,10 @@
     "@playwright/test": "^1.65.2",
     "@wordpress/env": "^12.3.0",
     "prettier": "^3.10.2"
+  },
+  "overrides": {
+    "express": "^4.22.3",
+    "rimraf": "^6.1.5",
+    "ws": "^8.23.4"
   }
 }

@@ -3,7 +3,7 @@
  * Plugin Name: Plugin README Parser
  * Plugin URI: https://wordpress.org/plugins/wp-readme-parser/
  * Description: Display a WordPress plugin's README file in XHTML format, for embedding on a post or page.
- * Version: 2.0.0
+ * Version: 2.0.1
  * Requires at least: 4.6
  * Requires PHP: 7.4
  * Author: Joe Hawes
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'artiss_readme_parser_version', '2.0.0' );
+define( 'artiss_readme_parser_version', '2.0.1' );
 
 $readme_parser_autoloader = __DIR__ . '/vendor/autoload.php';
 

@@ -15,7 +15,7 @@ test( 'ABSPATH is defined before plugin loading with a trailing slash', function
 
 test( 'the plugin bootstrap loads its public functions, shortcodes, and vendor Michelf library', function () {
 	expect( defined( 'artiss_readme_parser_version' ) )->toBeTrue();
-	expect( constant( 'artiss_readme_parser_version' ) )->toBe( '2.0.0' );
+	expect( constant( 'artiss_readme_parser_version' ) )->toBe( '2.0.1' );
 
 	foreach ( array(
 		'readme_parser',

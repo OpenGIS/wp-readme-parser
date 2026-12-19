@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
@@ -62,7 +62,7 @@ jobs:
         id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
       - name: Cache Composer dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
@@ -100,7 +100,7 @@ jobs:
           unzip -l wp-readme-parser.zip
       - name: Upload release package (dry run)
         if: github.event_name == 'workflow_dispatch' && inputs.dry_run == true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: wp-readme-parser-dry-run
           path: wp-readme-parser.zip
@@ -138,6 +138,7 @@ jobs:
             "vendor/autoload.php"
             "vendor/michelf/php-markdown/Michelf/MarkdownExtra.php"
             "vendor/michelf/php-markdown/License.md"
+            "vendor/michelf/php-markdown/Readme.md"
           )
           for file in "${required_files[@]}"; do
             if ! contains_entry "$file"; then
@@ -160,6 +161,13 @@ jobs:
             "phpcs.xml.dist"
             "phpunit.xml.dist"
             "playwright.config.js"
+            "vendor/michelf/php-markdown/.editorconfig"
+            "vendor/michelf/php-markdown/.gitignore"
+            "vendor/michelf/php-markdown/.scrutinizer.yml"
+            "vendor/michelf/php-markdown/.travis.yml"
+            "vendor/michelf/php-markdown/composer.json"
+            "vendor/michelf/php-markdown/phpunit.xml.dist"
+            "vendor/michelf/php-markdown/Readme.php"
           )
           for file in "${forbidden_files[@]}"; do
             if contains_entry "$file"; then
@@ -177,6 +185,8 @@ jobs:
             "scripts/"
             "temp/"
             "tests/"
+            "vendor/michelf/php-markdown/.github/"
+            "vendor/michelf/php-markdown/test/"
           )
           for directory in "${forbidden_directories[@]}"; do
             if contains_prefix "$directory"; then
@@ -188,7 +198,7 @@ jobs:
           unzip -l "$zip_path"
       - name: Create GitHub release
         if: steps.version.outputs.published == 'false' && github.event_name == 'workflow_run'
-        uses: softprops/action-gh-release@4634c16e79c963813287e889244c50009e7f0981
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: ${{ steps.version.outputs.version }}
           target_commitish: ${{ github.event.workflow_run.head_sha }}

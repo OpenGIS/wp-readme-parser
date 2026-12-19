@@ -37,6 +37,17 @@ composer.lock
 phpcs.xml.dist
 phpunit.xml.dist
 
+# Vendored package development files
+/vendor/michelf/php-markdown/.editorconfig
+/vendor/michelf/php-markdown/.github
+/vendor/michelf/php-markdown/.gitignore
+/vendor/michelf/php-markdown/.scrutinizer.yml
+/vendor/michelf/php-markdown/.travis.yml
+/vendor/michelf/php-markdown/composer.json
+/vendor/michelf/php-markdown/phpunit.xml.dist
+/vendor/michelf/php-markdown/Readme.php
+/vendor/michelf/php-markdown/test
+
 # Build output and PHP tool caches
 /build
 /.phpunit.result.cache

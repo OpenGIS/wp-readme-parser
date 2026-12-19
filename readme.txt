@@ -4,7 +4,7 @@ Tags: embed, markdown, parser, readme
 Requires at least: 4.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -314,6 +314,12 @@ Screenshots have a `<div>` with a `class` of `np-screenshotx`, where `x` is the 
 Each of these `div`'s can therefore be styled using your theme stylesheet.
 
 == Changelog ==
+
+= 2.0.1 =
+
+* Maintenance: Exclude PHP Markdown development files and test fixtures from the release package.
+* Maintenance: Update development tooling, dependencies, and continuous integration actions.
+* Maintenance: No functional changes.
 
 = 2.0.0 =
 
