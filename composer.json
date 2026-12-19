@@ -1,0 +1,41 @@
+{
+  "name": "wp-readme-parser/wp-readme-parser",
+  "description": "Display a WordPress plugin's README file in XHTML format for embedding on a post or page.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=7.4",
+    "michelf/php-markdown": "2.0.0"
+  },
+  "require-dev": {
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.1",
+    "pestphp/pest": "^4.7",
+    "phpcompatibility/phpcompatibility-wp": "^2.1.7",
+    "wp-coding-standards/wpcs": "^3.4"
+  },
+  "autoload": {
+    "psr-4": {
+      "WpReadmeParser\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "WpReadmeParser\\Tests\\Support\\": "tests/Unit/Support/"
+    }
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "pestphp/pest-plugin": true
+    },
+    "platform": {
+      "php": "8.3.0"
+    },
+    "sort-packages": true
+  },
+  "scripts": {
+    "test": "pest",
+    "lint": "phpcs",
+    "lint:fix": "phpcbf"
+  }
+}

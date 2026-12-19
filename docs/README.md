@@ -1,6 +1,6 @@
 ---
-git_hash: "a59c62cc831c26c4f576987f02c4b223fa380f93"
-modified: "2026-12-08"
+git_hash: "1eedaeed6ecd590a0a58032e6d515ab1fba9022c"
+modified: "2026-12-19"
 ---
 
 # Project Documentation
@@ -9,24 +9,33 @@ Developer-focused documentation for the [Plugin README Parser](../README.md) cod
 
 ## Reading Order
 
-1. [Getting started](1.start.md) — setup, local development, testing, and CI
-2. [Plugin Check and code quality](2.plugin-check.md) — scan command, ignore-file rules, remediation, and accepted findings
+1. [Getting started](1.start.md) — setup, local development, PHP unit tests and linting, the end-to-end harness, the generated README workflow, release packaging, and CI
+2. [Plugin Check and code quality](2.plugin-check.md) — scan commands, ignore-file rules, 2.0.0 architecture, remediation, and accepted findings
 
 ## Quick Links
 
-- [Main README](../README.md)
+- [Main README](../README.md) — generated from `readme.txt`
+- [README source](../readme.txt)
+- [README generator](../scripts/build-readme.mjs)
 - [Plugin bootstrap](../wp-readme-parser.php)
-- [Includes](../includes/)
-- [Tests](../tests/)
+- [Legacy compatibility shim](../includes/compat.php)
+- [Namespaced source](../src/)
+- [Unit tests](../tests/Unit/)
+- [End-to-end tests](../tests/e2e/)
+- [Composer configuration](../composer.json)
+- [Coding standards ruleset](../phpcs.xml.dist)
+- [Test workflow](../.github/workflows/tests.yml)
 - [Deploy and release workflow](../.github/workflows/main.yml)
 
 ## Documentation Coverage
 
 This documentation covers:
 
-- Local development environments and the end-to-end test harness
-- Continuous integration, version checks, manual dry runs, and the deploy and release workflow
+- Local development with Composer, wp-env, and the Playwright end-to-end harness
+- PHP unit tests with Pest, PHPCS coding standards, and the Markdown parity fixtures
+- The generated README workflow: `readme.txt` as the single source of truth, the Node generator, and the CI check
+- Continuous integration, version checks, dry runs, release packaging, and the deploy and release workflow
 - WordPress Plugin Check tooling and the `.pcpignore` exclusions
-- Source-level Plugin Check remediation, security hardening, and findings accepted by design
+- The 2.0.0 namespaced architecture, source-level security remediation, and accepted findings
 
-For the shortcode API and feature details, see [readme.txt](../readme.txt) and the source code.
+For the shortcode API and feature details, see [readme.txt](../readme.txt) — the source of the generated [README.md](../README.md) — and the source code.

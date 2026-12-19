@@ -1,16 +1,23 @@
 # Hidden files and directories (VCS, editor, tooling state)
-.*/
 .*
+.*/
 
 # Node and test harness
 node_modules/
+scripts/
 package.json
 package-lock.json
 playwright.config.js
 tests/
 temp/
 
-# Documentation and deployment metadata
+# Documentation, Composer, and code quality tooling
 docs/
 *.md
+composer.json
+composer.lock
+phpcs.xml.dist
+phpunit.xml.dist
+
+# Composer dependencies
 vendor/

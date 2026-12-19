@@ -24,7 +24,11 @@ const test = base.extend({
         return route.continue();
       }
 
-      if (url.includes("/fixture-plugin/")) {
+      if (
+        url.includes("/fixture-plugin/") ||
+        /\/screenshot-\d+\.(png|gif|jpg|jpeg)(\?.*)?$/i.test(url) ||
+        /\/banner-\d+x\d+\.(png|jpg)(\?.*)?$/i.test(url)
+      ) {
         return route.fulfill({
           status: 200,
           contentType: "image/png",

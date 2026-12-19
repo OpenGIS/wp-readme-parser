@@ -1,6 +1,6 @@
 {
   "name": "wp-readme-parser",
-  "version": "1.3.16",
+  "version": "2.0.0",
   "private": true,
   "license": "GPL-2.0-or-later",
   "scripts": {
@@ -12,10 +12,14 @@
     "env:tests:stop": "wp-env --config=.wp-env.tests.json stop",
     "seed:tests": "wp-env --config=.wp-env.tests.json run cli wp eval-file wp-content/plugins/wp-readme-parser/tests/fixtures/seed.php",
     "check:plugin": "wp-env run cli -- wp plugin check wp-readme-parser --use-pcpignore --format=strict-table",
-    "format": "prettier --write \"playwright.config.js\" \"tests/**/*.{js,json}\" \"package.json\" \".wp-env*.json\"",
-    "format:check": "prettier --check \"playwright.config.js\" \"tests/**/*.{js,json}\" \"package.json\" \".wp-env*.json\"",
+    "check:plugin:tests": "wp-env --config=.wp-env.tests.json run cli -- wp plugin check wp-readme-parser --use-pcpignore --format=strict-table",
+    "format": "prettier --write \"playwright.config.js\" \"scripts/**/*.mjs\" \"tests/**/*.{js,json}\" \"package.json\" \".wp-env*.json\"",
+    "format:check": "prettier --check \"playwright.config.js\" \"scripts/**/*.mjs\" \"tests/**/*.{js,json}\" \"package.json\" \".wp-env*.json\"",
+    "readme": "node scripts/build-readme.mjs",
+    "readme:check": "node scripts/build-readme.mjs --check",
     "test": "playwright test",
     "test:e2e": "playwright test",
+    "test:e2e:update-goldens": "UPDATE_GOLDENS=1 playwright test tests/e2e/golden.spec.js",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:install": "playwright install chromium"
   },

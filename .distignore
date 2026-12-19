@@ -15,17 +15,30 @@
 
 # Node and test harness
 node_modules
+/scripts
 package.json
 package-lock.json
 playwright.config.js
 tests
 temp
+test-results
+playwright-report
 
 # Documentation and deployment metadata
 docs
-*.md
+/README.md
+/License.md
 /.wordpress-org
 /assets
 
-# Composer dependencies
-vendor
+# Composer and code quality tooling
+composer.json
+composer.lock
+phpcs.xml.dist
+phpunit.xml.dist
+
+# Build output and PHP tool caches
+/build
+/.phpunit.result.cache
+/.phpunit.cache
+/.phpcs.cache

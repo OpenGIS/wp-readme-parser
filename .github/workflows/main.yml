@@ -52,6 +52,32 @@ jobs:
           else
             echo "published=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer:v2
+          coverage: none
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+      - name: Install Composer dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+      - name: Verify Composer dependencies
+        run: |
+          set -euo pipefail
+          for file in vendor/autoload.php vendor/michelf/php-markdown/Michelf/MarkdownExtra.php vendor/michelf/php-markdown/License.md; do
+            if [[ ! -f "$file" ]]; then
+              echo "::error::Missing required runtime file: $file"
+              exit 1
+            fi
+          done
       - name: Deploy to WordPress.org
         id: deploy
         if: github.event_name == 'workflow_run' || inputs.dry_run == false
@@ -78,6 +104,88 @@ jobs:
         with:
           name: wp-readme-parser-dry-run
           path: wp-readme-parser.zip
+      - name: Verify release package
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.dry_run }}" == "true" ]]; then
+            zip_path="wp-readme-parser.zip"
+          else
+            zip_path="${{ steps.deploy.outputs.zip-path }}"
+          fi
+          if [[ -z "$zip_path" || ! -f "$zip_path" ]]; then
+            echo "::error::Release package not found at '$zip_path'."
+            exit 1
+          fi
+          archive_list="$(unzip -Z1 "$zip_path" | sed 's#^\./##; s#^wp-readme-parser/##')"
+          contains_entry() {
+            grep -Fxq "$1" <<< "$archive_list"
+          }
+          contains_prefix() {
+            local prefix="$1" entry
+            while IFS= read -r entry; do
+              if [[ "$entry" == "$prefix"* ]]; then
+                return 0
+              fi
+            done <<< "$archive_list"
+            return 1
+          }
+          required_files=(
+            "wp-readme-parser.php"
+            "src/Plugin.php"
+            "includes/compat.php"
+            "readme.txt"
+            "LICENSE.txt"
+            "vendor/autoload.php"
+            "vendor/michelf/php-markdown/Michelf/MarkdownExtra.php"
+            "vendor/michelf/php-markdown/License.md"
+          )
+          for file in "${required_files[@]}"; do
+            if ! contains_entry "$file"; then
+              echo "::error::Release package is missing required file: $file"
+              exit 1
+            fi
+          done
+          forbidden_files=(
+            ".distignore"
+            ".gitignore"
+            ".pcpignore"
+            ".wp-env.json"
+            ".wp-env.tests.json"
+            "README.md"
+            "License.md"
+            "composer.json"
+            "composer.lock"
+            "package.json"
+            "package-lock.json"
+            "phpcs.xml.dist"
+            "phpunit.xml.dist"
+            "playwright.config.js"
+          )
+          for file in "${forbidden_files[@]}"; do
+            if contains_entry "$file"; then
+              echo "::error::Release package contains development file: $file"
+              exit 1
+            fi
+          done
+          forbidden_directories=(
+            ".git/"
+            ".github/"
+            ".wordpress-org/"
+            "assets/"
+            "docs/"
+            "node_modules/"
+            "scripts/"
+            "temp/"
+            "tests/"
+          )
+          for directory in "${forbidden_directories[@]}"; do
+            if contains_prefix "$directory"; then
+              echo "::error::Release package contains development directory: $directory"
+              exit 1
+            fi
+          done
+          echo "Release package contents verified:"
+          unzip -l "$zip_path"
       - name: Create GitHub release
         if: steps.version.outputs.published == 'false' && github.event_name == 'workflow_run'
         uses: softprops/action-gh-release@4634c16e79c963813287e889244c50009e7f0981

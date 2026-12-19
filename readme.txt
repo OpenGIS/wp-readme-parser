@@ -2,9 +2,9 @@
 Contributors: morehawes, dartiss
 Tags: embed, markdown, parser, readme
 Requires at least: 4.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.16
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -196,7 +196,7 @@ There are 4 additional parameters...
 * **name** - Use this to specify the plugin name. This is a require parameter
 * **target** - If outputting a link this will assign a target to the output (default is _blank)
 * **nofollow** - If `Yes` then this will be a `nofollow` link. By default it won't be
-* **cache** - By default any output will be cached for 50 minutes so that if you use this shortcode multiple times on a page the data will only be fetched once. Specify a different number (in minutes) to adjust this. Set to `No` to switch off caching entirely
+* **cache** - By default any output will be cached for 60 minutes so that if you use this shortcode multiple times on a page the data will only be fetched once. Specify a different number (in minutes) to adjust this. Set to `No` to switch off caching entirely
 
 An example of usage may be...
 
@@ -208,7 +208,83 @@ An example of usage may be...
 
 == Acknowledgements ==
 
-Plugin README Parser uses [PHP Markdown Extra](http://michelf.com/projects/php-markdown/extra/ "PHP Markdown Extra") by Michel Fortin.
+Plugin README Parser uses [PHP Markdown Extra](http://michelf.com/projects/php-markdown/extra/ "PHP Markdown Extra") by Michel Fortin. It is installed as the [`michelf/php-markdown`](https://packagist.org/packages/michelf/php-markdown) Composer dependency (pinned to 2.0.0).
+
+== Development ==
+
+`README.md` is generated from this file with `npm run readme` — do not edit directly. Update `readme.txt` and run `npm run readme`; `npm run readme:check` verifies it is up to date and runs in CI.
+
+= Requirements =
+
+* PHP 8.3+ and Composer 2 for the development tooling and PHP unit tests
+* Node.js 22+
+* npm
+* Docker
+
+The shipped plugin supports WordPress 4.6+ and PHP 7.4+; PHP 8.3 is only required for the Composer development tooling.
+
+= Setup =
+
+    composer install
+    npm install
+    npm run test:e2e:install
+
+`composer install` installs the runtime [`michelf/php-markdown`](https://packagist.org/packages/michelf/php-markdown) dependency and development tools (Pest, WordPress Coding Standards, and PHPCompatibilityWP). The Playwright command downloads Chromium and only needs running once.
+
+= Local environment =
+
+    npm run dev
+
+This starts the development environment defined in `.wp-env.json` at http://localhost:8888 (admin / password). Stop it with `npm run env:stop`. The environment installs Plugin Check alongside the plugin, so `npm run check:plugin` is available.
+
+= Testing =
+
+    composer test
+    composer lint
+    npm run env:tests:start
+    npm run test:e2e
+    npm run env:tests:stop
+
+* `composer test` runs the Pest unit suite in `tests/Unit/` against lightweight WordPress stubs.
+* `composer lint` checks the shipped PHP with PHPCS (WordPress Coding Standards and PHPCompatibilityWP); `composer lint:fix` applies automatic fixes.
+
+The end-to-end suite runs against a dedicated wp-env tests environment (`.wp-env.tests.json`) at http://localhost:8889 — never the development site. It mocks WordPress.org HTTP and uses the Content Reveal test stub, so it runs offline.
+
+Other useful commands:
+
+* `npm run seed:tests` — seed the fixture pages into the tests environment
+* `npm run test:e2e:update-goldens` — regenerate the committed `.np-notepad` HTML golden fixtures in `tests/fixtures/golden/`
+* `npm run test:e2e:ui` — run the suite in Playwright's interactive UI
+* `npm run format` / `npm run format:check` — format or verify the harness files, including `scripts/build-readme.mjs`
+* `npm run readme` / `npm run readme:check` — generate `README.md` from `readme.txt`, or verify it is up to date
+* `npm run check:plugin` — run WordPress Plugin Check in the development environment
+* `npm run check:plugin:tests` — run WordPress Plugin Check in the tests environment
+
+= Project layout =
+
+* `wp-readme-parser.php` — plugin bootstrap, headers, and version constant
+* `includes/compat.php` — legacy global function wrappers preserving the 1.3.16 public API
+* `src/` — namespaced `WpReadmeParser\` plugin classes (`Plugin`, admin row meta, and README rendering)
+* `scripts/build-readme.mjs` — zero-dependency Node script that generates `README.md` from `readme.txt`
+* `tests/Unit/` — Pest unit tests, WordPress stubs, and Markdown parity fixtures
+* `tests/e2e/` — Playwright specs and global setup
+* `tests/fixtures/` — seeded README fixtures, fixture seeding script, and committed golden HTML snapshots
+* `tests/mu-plugins/` — mocked WordPress.org HTTP responses and the Content Reveal test stub
+* `composer.json` / `composer.lock` — runtime and development Composer dependencies and scripts
+* `phpcs.xml.dist`, `phpunit.xml.dist`, `playwright.config.js` — PHPCS, unit test, and Playwright configuration
+* `.github/workflows/` — test and deploy workflows
+
+= Plugin Check =
+
+**Note:** Plugin Check reports `trademarked_term` warnings for the plugin name because it contains the restricted term "plugin". These warnings are accepted and expected; the plugin should still report no errors.
+
+The scan's file exclusions are configured by `.pcpignore`, which keeps development-only files out of the report. See [Plugin Check and code quality](https://github.com/morehawes/plugin-readme-parser/blob/main/docs/2.plugin-check.md) for the ignore-file semantics and the accepted findings.
+
+== Further Reading ==
+
+* [Getting started](https://github.com/morehawes/plugin-readme-parser/blob/main/docs/1.start.md)
+* [Plugin Check and code quality](https://github.com/morehawes/plugin-readme-parser/blob/main/docs/2.plugin-check.md)
+* [Full docs index](https://github.com/morehawes/plugin-readme-parser/blob/main/docs/README.md)
 
 == Installation ==
 
@@ -238,6 +314,12 @@ Screenshots have a `<div>` with a `class` of `np-screenshotx`, where `x` is the 
 Each of these `div`'s can therefore be styled using your theme stylesheet.
 
 == Changelog ==
+
+= 2.0.0 =
+
+* Maintenance: Complete from-scratch rewrite using namespaced classes and Composer-managed PHP Markdown Extra.
+* Maintenance: Full backwards compatibility for existing shortcodes, PHP API, output, cache and admin integrations.
+* Maintenance: No functional changes.
 
 = 1.3.16 =
 

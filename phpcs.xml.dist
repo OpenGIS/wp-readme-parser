@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+<ruleset xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="Plugin README Parser" xsi:noNamespaceSchemaLocation="https://schema.phpcodesniffer.com/phpcs.xsd">
+	<description>WordPress coding standards and PHP compatibility checks for shipped plugin PHP.</description>
+
+	<file>wp-readme-parser.php</file>
+	<file>src/</file>
+	<file>includes/compat.php</file>
+
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/tests/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="basepath" value="."/>
+
+	<rule ref="WordPress"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<config name="minimum_wp_version" value="4.6"/>
+	<config name="testVersion" value="7.4-"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="wp-readme-parser"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- The namespaced core in src/ uses PSR-4 file names and camelCase APIs. -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>*/src/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid">
+		<exclude-pattern>*/src/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase">
+		<exclude-pattern>*/src/*</exclude-pattern>
+	</rule>
+
+	<!-- Legacy loose comparisons and serialized cache keys are intentional parity requirements. -->
+	<rule ref="Universal.Operators.StrictComparisons">
+		<exclude-pattern>*/src/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize">
+		<exclude-pattern>*/src/*</exclude-pattern>
+	</rule>
+
+	<!-- The lowercase "wordpress" data mode and wordpress.org URLs are legacy API values. -->
+	<rule ref="WordPress.WP.CapitalPDangit.MisspelledInText">
+		<exclude-pattern>*/src/*</exclude-pattern>
+	</rule>
+
+	<!-- The lowercase constant is part of the 1.3.16 public API. -->
+	<rule ref="Generic.NamingConventions.UpperCaseConstantName">
+		<exclude-pattern>*/wp-readme-parser.php</exclude-pattern>
+	</rule>
+
+	<!-- Legacy public wrapper signatures use $list and $echo for named-argument BC. -->
+	<rule ref="Universal.NamingConventions.NoReservedKeywordParameterNames">
+		<exclude-pattern>*/includes/compat.php</exclude-pattern>
+	</rule>
+</ruleset>

@@ -156,4 +156,16 @@ test("the readme shortcode sanitises malicious remote README markup", async ({
   );
 
   expect(javascriptLinkCount).toBe(0);
+
+  const injectedAttributeCount = await page.evaluate(
+    () => document.querySelectorAll("[onclick]").length,
+  );
+
+  expect(injectedAttributeCount).toBe(0);
+  await expect(page.locator(".np-description")).toContainText(
+    "Injected attribute",
+  );
+  await expect(page.locator(".np-description")).toContainText(
+    "Injected raw link",
+  );
 });
