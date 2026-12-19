@@ -37,7 +37,7 @@ jobs:
         id: version
         run: |
           stable_tag=$(grep -m1 '^Stable tag:' readme.txt | sed 's/^Stable tag:[[:space:]]*//' | tr -d '\r')
-          header_version=$(grep -m1 '^Version:' wp-readme-parser.php | sed 's/^Version:[[:space:]]*//' | tr -d '\r')
+          header_version=$(grep -m1 -E '^[[:space:]]*\*?[[:space:]]*Version:' wp-readme-parser.php | sed -E 's/^[[:space:]]*\*?[[:space:]]*Version:[[:space:]]*//' | tr -d '\r')
           if [[ -z "$stable_tag" || -z "$header_version" ]]; then
             echo "::error::Could not read Stable tag from readme.txt or Version from the plugin header."
             exit 1
